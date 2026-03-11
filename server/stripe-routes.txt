@@ -1,0 +1,41 @@
+    getCampaignPayouts: protectedProcedure
+      .input(z.object({ campaignId: z.number() }))
+      .query(({ input }) => {
+        return db.getCampaignPayouts(input.campaignId);
+      }),
+    getArtistPayouts: protectedProcedure.query(({ ctx }) => {
+      return db.getArtistPayouts(ctx.user.id);
+    }),
+    createCampaignPayout: protectedProcedure
+      .input(
+        z.object({
+          campaignId: z.number(),
+          artistId: z.number(),
+          applicationId: z.number(),
+          amount: z.string(),
+          platformFee: z.string().optional(),
+        })
+      )
+      .mutation(({ input }) => {
+        return db.createCampaignPayout({
+          campaignId: input.campaignId,
+          artistId: input.artistId,
+          applicationId: input.applicationId,
+          amount: input.amount,
+          platformFee: input.platformFee || "0",
+          status: "pending",
+        });
+      }),
+    processCampaignPayout: protectedProcedure
+      .input(
+        z.object({
+          payoutId: z.number(),
+          stripeTransferId: z.string(),
+        })
+      )
+      .mutation(({ input }) => {
+        return db.updateCampaignPayout(input.payoutId, {
+          status: "completed",
+          stripeTransferId: input.stripeTransferId,
+        });
+      }),
